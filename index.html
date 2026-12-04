@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Facturas</title>
+<style>
+:root{--az:#1d4ed8;--az2:#1e40af;--gris:#64748b;--borde:#d5dbe5;--fondo:#f1f5f9;--rojo:#b91c1c;--verde:#15803d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--fondo);color:#0f172a;font-size:16px;line-height:1.35}
+header{position:sticky;top:0;z-index:5;background:var(--az);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
+header h1{margin:0;font-size:19px;font-weight:650}
+main{max-width:640px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#fff;border-top:1px solid var(--borde);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:14px 2px;font-size:12.5px;color:var(--gris);font-weight:600;min-height:52px}
+nav button.on{color:var(--az);box-shadow:inset 0 3px 0 var(--az)}
+.card{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:15px;color:var(--gris);text-transform:uppercase;letter-spacing:.04em}
+label{display:block;font-size:13px;color:var(--gris);font-weight:600;margin:0 0 10px}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:#0f172a;background:#fff;border:1.5px solid var(--borde);border-radius:10px;padding:12px;min-height:48px;appearance:none;-webkit-appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,#64748b 50%),linear-gradient(135deg,#64748b 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 14px) 21px;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px}
+textarea{resize:vertical;min-height:70px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--az);box-shadow:0 0 0 3px #1d4ed833}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--az);color:#fff;font:inherit;font-weight:650;font-size:16px;padding:15px;min-height:52px;margin-top:10px}
+.btn:active{background:var(--az2)}
+.btn.sec{background:#fff;color:var(--az);border:1.5px solid var(--az)}
+.btn.peq{display:inline-block;width:auto;padding:9px 14px;min-height:40px;font-size:14px;margin:6px 6px 0 0}
+.btn.rojo{background:#fff;color:var(--rojo);border:1.5px solid #f1b5b5}
+.link{background:none;border:0;color:var(--az);font:inherit;font-weight:600;padding:10px 0;font-size:14px}
+.link.danger{color:var(--rojo)}
+.line{border:1.5px dashed var(--borde);border-radius:12px;padding:10px;margin-bottom:10px}
+.lt{font-size:13px;color:var(--gris);font-weight:600;margin-bottom:10px}
+.lt b{display:block;font-size:16px;color:#0f172a;padding:13px 0 0}
+.tot{display:flex;justify-content:space-between;padding:6px 0;font-size:16px}
+.tot.final{border-top:2px solid #0f172a;margin-top:6px;padding-top:10px;font-size:20px;font-weight:700}
+.sw{display:flex;align-items:center;gap:12px;margin:4px 0 10px;font-size:16px;color:#0f172a;font-weight:500}
+.sw input{width:26px;height:26px;min-height:0;margin:0;appearance:auto;-webkit-appearance:checkbox}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #e8edf3}
+.item:last-child{border-bottom:0}
+.item .t{font-weight:650}
+.item .s{font-size:13.5px;color:var(--gris);white-space:pre-line}
+.item .m{font-weight:700;white-space:nowrap}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:3px 9px;margin-left:6px}
+.badge.ok{background:#dcfce7;color:var(--verde)}
+.badge.pend{background:#fef3c7;color:#92400e}
+.vacio{text-align:center;color:var(--gris);padding:22px 8px}
+.aviso{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:12px;padding:12px;margin-bottom:14px;font-size:14.5px}
+.nota{font-size:13px;color:var(--gris);margin:6px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;padding:11px 16px;border-radius:24px;font-size:14.5px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
+#toast.on{opacity:1}
+.acciones{display:flex;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><h1 id="titulo">Nueva factura</h1></header>
+<main id="vista"></main>
+<nav id="nav">
+  <button data-tab="factura">Factura</button>
+  <button data-tab="clientes">Clientes</button>
+  <button data-tab="conceptos">Conceptos</button>
+  <button data-tab="facturas">Facturas</button>
+  <button data-tab="ajustes">Ajustes</button>
+</nav>
+<div id="toast"></div>
+<script src="jspdf.umd.min.js"></script>
+<script>
+(function(){
+'use strict';
+var KEY='facturas_v1';
+var $=function(s){return document.querySelector(s);};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function pad(n){return String(n).padStart(2,'0');}
+function hoy(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function fechaES(iso){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?m[3]+'/'+m[2]+'/'+m[1]:(iso||'');}
+function num(v){var n=parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0;}
+function r2(n){return Math.round((n+Number.EPSILON)*100)/100;}
+function fmt(n){var neg=n<0;n=Math.abs(r2(n));var p=n.toFixed(2).split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (neg?'-':'')+p[0]+','+p[1];}
+function eur(n){return fmt(n)+' €';}
+function qtyTxt(n){return String(r2(n)).replace('.',',');}
+
+/* ---------- datos ---------- */
+function defaults(){return {settings:{nombre:'',nif:'',direccion:'',email:'',telefono:'',iban:'',iva:21,irpf:15,pago:'Transferencia bancaria',pie:'',logo:null,logoW:0,logoH:0},clients:[],concepts:[],invoices:[],draft:null};}
+function load(){
+  try{var r=JSON.parse(localStorage.getItem(KEY));
+    if(r&&typeof r==='object'){var d=defaults();d.settings=Object.assign(d.settings,r.settings||{});
+      d.clients=r.clients||[];d.concepts=r.concepts||[];d.invoices=r.invoices||[];d.draft=r.draft||null;return d;}
+  }catch(e){}
+  return defaults();
+}
+var db=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){toast('No se pudo guardar (almacenamiento lleno)');}}
+var tit;function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tit);tit=setTimeout(function(){el.classList.remove('on');},2600);}
+
+/* ---------- cálculo ---------- */
+function calc(inv){
+  var base=0;
+  (inv.lines||[]).forEach(function(l){base+=r2(num(l.qty)*num(l.price));});
+  base=r2(base);
+  var iva=r2(base*num(inv.ivaPct)/100);
+  var irpf=inv.irpfOn?r2(base*num(inv.irpfPct)/100):0;
+  return {base:base,iva:iva,irpf:irpf,total:r2(base+iva-irpf)};
+}
+function nextNumber(fecha){
+  var y=(fecha||hoy()).slice(0,4),max=0;
+  db.invoices.forEach(function(i){var m=/^(\d{4})-(\d+)$/.exec(i.number||'');if(m&&m[1]===y)max=Math.max(max,parseInt(m[2],10));});
+  return y+'-'+String(max+1).padStart(4,'0');
+}
+
+/* ---------- borrador ---------- */
+var draft;
+function newDraft(){
+  var f=hoy();
+  return {id:null,number:nextNumber(f),numAuto:true,date:f,clientId:'',clientSnap:null,
+    lines:[{desc:'',qty:'1',price:''}],irpfOn:false,irpfPct:String(db.settings.irpf).replace('.',','),
+    ivaPct:db.settings.iva,pago:db.settings.pago||'',notes:''};
+}
+draft=db.draft||newDraft();
+function persistDraft(){db.draft=draft;save();}
+
+/* ---------- PDF ---------- */
+function makePdf(inv){
+  var jsPDF=window.jspdf.jsPDF,s=db.settings,doc=new jsPDF({unit:'mm',format:'a4'});
+  var W=210,M=15,R=W-M,y=M,c=calc(inv);
+  doc.setTextColor(20,20,20);
+  // Emisor (izquierda)
+  var ly=M;
+  if(s.logo&&s.logoW){
+    var w=45,h=w*s.logoH/s.logoW;if(h>22){h=22;w=h*s.logoW/s.logoH;}
+    try{doc.addImage(s.logo,'PNG',M,M,w,h);ly=M+h+4;}catch(e){}
+  }
+  doc.setFont('helvetica','bold');doc.setFontSize(12);
+  doc.text(s.nombre||'(Nombre o empresa)',M,ly+4);ly+=9;
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);
+  var em=[];
+  if(s.nif)em.push('NIF: '+s.nif);
+  if(s.direccion)s.direccion.split('\n').forEach(function(x){if(x.trim())em.push(x.trim());});
+  if(s.email)em.push(s.email);
+  if(s.telefono)em.push('Tel. '+s.telefono);
+  em.forEach(function(t){doc.text(t,M,ly);ly+=4.6;});
+  // Título (derecha)
+  doc.setFont('helvetica','bold');doc.setFontSize(24);doc.setTextColor(29,78,216);
+  doc.text('FACTURA',R,M+8,{align:'right'});
+  doc.setTextColor(20,20,20);doc.setFontSize(10.5);
+  doc.setFont('helvetica','normal');doc.text('Nº',R-42,M+16);
+  doc.setFont('helvetica','bold');doc.text(String(inv.number),R,M+16,{align:'right'});
+  doc.setFont('helvetica','normal');doc.text('Fecha',R-42,M+22);
+  doc.setFont('helvetica','bold');doc.text(fechaES(inv.date),R,M+22,{align:'right'});
+  y=Math.max(ly,M+28)+6;
+  // Cliente
+  var cl=inv.client||{},cll=[];
+  if(cl.nif)cll.push('NIF: '+cl.nif);
+  if(cl.direccion)cl.direccion.split('\n').forEach(function(x){if(x.trim())cll.push(x.trim());});
+  if(cl.email)cll.push(cl.email);
+  if(cl.telefono)cll.push('Tel. '+cl.telefono);
+  var bh=13+cll.length*4.6;
+  doc.setFillColor(243,246,250);doc.roundedRect(M,y,R-M,bh,2,2,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(100,116,139);doc.text('CLIENTE',M+4,y+5);
+  doc.setTextColor(20,20,20);doc.setFontSize(11);doc.text(cl.nombre||'',M+4,y+10.5);
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);
+  var cy=y+15.5;cll.forEach(function(t){doc.text(t,M+4,cy);cy+=4.6;});
+  y+=bh+8;
+  // Tabla
+  var xq=128,xp=158,xi=R-2;
+  function cab(){
+    doc.setFillColor(29,78,216);doc.rect(M,y,R-M,8,'F');
+    doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(9.5);
+    doc.text('Descripción',M+2,y+5.4);doc.text('Cant.',xq,y+5.4,{align:'right'});
+    doc.text('Precio',xp,y+5.4,{align:'right'});doc.text('Importe',xi,y+5.4,{align:'right'});
+    doc.setTextColor(20,20,20);doc.setFont('helvetica','normal');y+=8;
+  }
+  cab();
+  doc.setFontSize(10);
+  inv.lines.forEach(function(l){
+    var dl=doc.splitTextToSize(String(l.desc||''),92);
+    var rh=Math.max(1,dl.length)*4.7+4;
+    if(y+rh>272){doc.addPage();y=M;cab();doc.setFontSize(10);}
+    doc.text(dl,M+2,y+5);
+    doc.text(qtyTxt(num(l.qty)),xq,y+5,{align:'right'});
+    doc.text(fmt(num(l.price)),xp,y+5,{align:'right'});
+    doc.text(fmt(r2(num(l.qty)*num(l.price))),xi,y+5,{align:'right'});
+    y+=rh;doc.setDrawColor(222,227,234);doc.line(M,y,R,y);
+  });
+  y+=6;
+  // Totales
+  if(y+36>280){doc.addPage();y=M;}
+  var tx=124;
+  function fila(a,b,bold){doc.setFont('helvetica',bold?'bold':'normal');doc.text(a,tx,y);doc.text(b,R-2,y,{align:'right'});y+=6;}
+  doc.setFontSize(10.5);
+  fila('Base imponible',eur(c.base));
+  fila('IVA ('+qtyTxt(num(inv.ivaPct))+' %)',eur(c.iva));
+  if(inv.irpfOn)fila('IRPF (-'+qtyTxt(num(inv.irpfPct))+' %)','-'+eur(c.irpf));
+  doc.setDrawColor(20,20,20);doc.setLineWidth(0.4);doc.line(tx,y-3.5,R,y-3.5);doc.setLineWidth(0.2);
+  y+=1.5;doc.setFontSize(13);fila('TOTAL',eur(c.total),true);
+  y+=4;
+  // Pago y notas
+  doc.setFontSize(9.5);
+  var bloques=[];
+  if(inv.pago)bloques.push(['Forma de pago',inv.pago+(s.iban?'\nIBAN: '+s.iban:'')]);
+  else if(s.iban)bloques.push(['Forma de pago','IBAN: '+s.iban]);
+  if(inv.notes)bloques.push(['Notas',inv.notes]);
+  bloques.forEach(function(b){
+    var t=doc.splitTextToSize(b[1],R-M);
+    if(y+6+t.length*4.6>280){doc.addPage();y=M;}
+    doc.setFont('helvetica','bold');doc.text(b[0],M,y);y+=4.8;
+    doc.setFont('helvetica','normal');doc.text(t,M,y);y+=t.length*4.6+4;
+  });
+  // Pie y numeración de páginas
+  var n=doc.getNumberOfPages();
+  for(var p=1;p<=n;p++){
+    doc.setPage(p);doc.setFontSize(8);doc.setTextColor(120,130,145);doc.setFont('helvetica','normal');
+    if(s.pie&&p===n){doc.text(doc.splitTextToSize(s.pie,R-M),W/2,284,{align:'center'});}
+    if(n>1)doc.text('Página '+p+' de '+n,R,291,{align:'right'});
+  }
+  return doc;
+}
+function nombreArchivo(inv){
+  var c=((inv.client&&inv.client.nombre)||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,30);
+  return 'Factura_'+String(inv.number).replace(/[^A-Za-z0-9\-]+/g,'_')+(c?'_'+c:'')+'.pdf';
+}
+function descargarPdf(inv){
+  try{makePdf(inv).save(nombreArchivo(inv));toast('PDF descargado');}
+  catch(e){console.error(e);toast('No se pudo crear el PDF');}
+}
+function puedeCompartir(){
+  try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}));}catch(e){return false;}
+}
+function compartirPdf(inv){
+  try{
+    var blob=makePdf(inv).output('blob');
+    var f=new File([blob],nombreArchivo(inv),{type:'application/pdf'});
+    navigator.share({files:[f],title:'Factura '+inv.number}).catch(function(){});
+  }catch(e){toast('No se pudo compartir');}
+}
+
+/* ---------- vistas ---------- */
+var tab='factura',editCliente=null,editConcepto=null;
+var TITULOS={factura:'Factura',clientes:'Clientes',conceptos:'Conceptos',facturas:'Facturas guardadas',ajustes:'Ajustes'};
+function render(){
+  $('#titulo').textContent=(tab==='factura'&&draft.id)?'Editar factura':TITULOS[tab];
+  document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab);});
+  var v=$('#vista');
+  v.innerHTML=({factura:vFactura,clientes:vClientes,conceptos:vConceptos,facturas:vFacturas,ajustes:vAjustes})[tab]();
+  if(tab==='factura'){renderLineas();renderTotales();}
+}
+function setTab(t){tab=t;render();window.scrollTo(0,0);}
+
+function vFactura(){
+  var aviso=db.settings.nombre?'':'<div class="aviso"><b>Faltan tus datos.</b> Rellena nombre, NIF y dirección en <a href="#" data-act="irAjustes">Ajustes</a> para que salgan en la factura.</div>';
+  var opts='<option value="">Elegir cliente…</option>';
+  db.clients.forEach(function(c){opts+='<option value="'+esc(c.id)+'"'+(draft.clientId===c.id?' selected':'')+'>'+esc(c.nombre)+'</option>';});
+  if(draft.clientSnap&&!db.clients.some(function(c){return c.id===draft.clientId;}))
+    opts+='<option value="__snap" selected>'+esc(draft.clientSnap.nombre)+' (de la factura)</option>';
+  var sinClientes=db.clients.length?'':'<p class="nota">Aún no tienes clientes. <a href="#" data-act="irClientes">Añade uno aquí</a>.</p>';
+  return aviso+
+  '<div class="card"><h2>Datos</h2><div class="grid2">'+
+  '<label>Nº de factura<input data-f="number" value="'+esc(draft.number)+'" autocomplete="off"></label>'+
+  '<label>Fecha<input data-f="date" type="date" value="'+esc(draft.date)+'"></label></div></div>'+
+  '<div class="card"><h2>Cliente</h2><label>Cliente<select data-f="clientId">'+opts+'</select></label>'+sinClientes+'</div>'+
+  '<div class="card"><h2>Conceptos</h2><div id="lineas"></div>'+
+  '<button class="btn sec" data-act="addLinea">+ Añadir línea</button></div>'+
+  '<div class="card"><h2>Impuestos</h2>'+
+  '<p class="nota" style="margin:0 0 10px">IVA: '+esc(String(draft.ivaPct).replace('.',','))+' % (se cambia en Ajustes)</p>'+
+  '<label class="sw"><input type="checkbox" data-f="irpfOn"'+(draft.irpfOn?' checked':'')+'> Aplicar retención de IRPF</label>'+
+  '<div id="irpfBox" style="'+(draft.irpfOn?'':'display:none')+'"><label>IRPF (%)<input data-f="irpfPct" inputmode="decimal" value="'+esc(draft.irpfPct)+'"></label></div></div>'+
+  '<div class="card"><h2>Pago y notas</h2>'+
+  '<label>Forma de pago<input data-f="pago" value="'+esc(draft.pago)+'"></label>'+
+  '<label>Notas (opcional)<textarea data-f="notes" rows="2" placeholder="Ej.: Pago a 30 días">'+esc(draft.notes)+'</textarea></label></div>'+
+  '<div class="card"><h2>Total</h2><div id="totales"></div></div>'+
+  '<button class="btn" data-act="guardarPdf">Guardar y descargar PDF</button>'+
+  '<button class="btn sec" data-act="soloGuardar">Solo guardar</button>'+
+  '<button class="btn sec rojo" data-act="limpiar" style="border-color:#f1b5b5;color:#b91c1c">'+(draft.id?'Cancelar edición':'Vaciar formulario')+'</button>';
+}
+function renderLineas(){
+  var box=$('#lineas');if(!box)return;
+  var copts='<option value="">Elegir concepto guardado…</option>';
+  db.concepts.forEach(function(c){copts+='<option value="'+esc(c.id)+'">'+esc((c.desc||'').slice(0,40))+' — '+esc(fmt(num(c.price)))+' €</option>';});
+  var h='';
+  draft.lines.forEach(function(l,i){
+    h+='<div class="line" data-i="'+i+'">'+
+    (db.concepts.length?'<label>Concepto guardado<select data-act="pick">'+copts+'</select></label>':'')+
+    '<label>Descripción<textarea data-l="desc" rows="2" placeholder="Ej.: Instalación de mampara de baño">'+esc(l.desc)+'</textarea></label>'+
+    '<div class="grid3"><label>Cantidad<input data-l="qty" inputmode="decimal" value="'+esc(l.qty)+'"></label>'+
+    '<label>Precio (€)<input data-l="price" inputmode="decimal" value="'+esc(l.price)+'"></label>'+
+    '<div class="lt">Importe<b data-lt>'+eur(r2(num(l.qty)*num(l.price)))+'</b></div></div>'+
+    (draft.lines.length>1?'<button class="link danger" data-act="delLinea">Quitar línea</button>':'')+'</div>';
+  });
+  box.innerHTML=h;
+}
+function renderTotales(){
+  var box=$('#totales');if(!box)return;
+  var c=calc(draft);
+  box.innerHTML='<div class="tot"><span>Base imponible</span><span>'+eur(c.base)+'</span></div>'+
+  '<div class="tot"><span>IVA ('+esc(String(draft.ivaPct).replace('.',','))+' %)</span><span>'+eur(c.iva)+'</span></div>'+
+  (draft.irpfOn?'<div class="tot"><span>IRPF (-'+esc(draft.irpfPct)+' %)</span><span>-'+eur(c.irpf)+'</span></div>':'')+
+  '<div class="tot final"><span>TOTAL</span><span>'+eur(c.total)+'</span></div>';
+}
+
+function vClientes(){
+  var e=editCliente?db.clients.find(function(c){return c.id===editCliente;}):null;e=e||{};
+  var h='<div class="card"><h2>'+(editCliente?'Editar cliente':'Nuevo cliente')+'</h2><form data-form="cliente" autocomplete="off">'+
+  '<label>Nombre o empresa *<input name="nombre" value="'+esc(e.nombre)+'" required></label>'+
+  '<label>NIF / CIF<input name="nif" value="'+esc(e.nif)+'" autocapitalize="characters"></label>'+
+  '<label>Dirección<textarea name="direccion" rows="2" placeholder="Calle, nº, CP, ciudad">'+esc(e.direccion)+'</textarea></label>'+
+  '<label>Email<input name="email" type="email" inputmode="email" value="'+esc(e.email)+'"></label>'+
+  '<label>Teléfono<input name="telefono" type="tel" value="'+esc(e.telefono)+'"></label>'+
+  '<button class="btn" type="submit">'+(editCliente?'Guardar cambios':'Guardar cliente')+'</button>'+
+  (editCliente?'<button class="btn sec" type="button" data-act="cancelCliente">Cancelar</button>':'')+'</form></div>';
+  h+='<div class="card"><h2>Tus clientes ('+db.clients.length+')</h2>';
+  if(!db.clients.length)h+='<div class="vacio">Todavía no hay clientes guardados.</div>';
+  db.clients.slice().sort(function(a,b){return a.nombre.localeCompare(b.nombre,'es');}).forEach(function(c){
+    h+='<div class="item" data-id="'+esc(c.id)+'"><div><div class="t">'+esc(c.nombre)+'</div><div class="s">'+esc([c.nif,c.direccion,c.email,c.telefono].filter(Boolean).join('\n'))+'</div>'+
+    '<div class="acciones"><button class="btn peq sec" data-act="editCliente">Editar</button><button class="btn peq rojo" data-act="delCliente">Borrar</button></div></div></div>';
+  });
+  return h+'</div>';
+}
+function vConceptos(){
+  var e=editConcepto?db.concepts.find(function(c){return c.id===editConcepto;}):null;e=e||{};
+  var h='<div class="card"><h2>'+(editConcepto?'Editar concepto':'Nuevo concepto')+'</h2><form data-form="concepto" autocomplete="off">'+
+  '<label>Descripción *<textarea name="desc" rows="2" required placeholder="Ej.: Instalación de mampara de baño">'+esc(e.desc)+'</textarea></label>'+
+  '<label>Precio (€)<input name="price" inputmode="decimal" value="'+esc(e.price!=null?String(e.price).replace('.',','):'')+'"></label>'+
+  '<button class="btn" type="submit">'+(editConcepto?'Guardar cambios':'Guardar concepto')+'</button>'+
+  (editConcepto?'<button class="btn sec" type="button" data-act="cancelConcepto">Cancelar</button>':'')+'</form></div>';
+  h+='<div class="card"><h2>Tus conceptos ('+db.concepts.length+')</h2>';
+  if(!db.concepts.length)h+='<div class="vacio">Todavía no hay conceptos guardados.</div>';
+  db.concepts.forEach(function(c){
+    h+='<div class="item" data-id="'+esc(c.id)+'"><div><div class="t">'+esc(c.desc)+'</div>'+
+    '<div class="acciones"><button class="btn peq sec" data-act="editConcepto">Editar</button><button class="btn peq rojo" data-act="delConcepto">Borrar</button></div></div><div class="m">'+eur(num(c.price))+'</div></div>';
+  });
+  return h+'</div>';
+}
+function vFacturas(){
+  var h='';
+  if(!db.invoices.length)return '<div class="card"><div class="vacio">Aún no has guardado ninguna factura.</div></div>';
+  var share=puedeCompartir();
+  var lista=db.invoices.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'')||String(b.number).localeCompare(String(a.number));});
+  var total=0;
+  lista.forEach(function(i){
+    var c=calc(i);
+    h+='<div class="card" data-id="'+esc(i.id)+'"><div class="item" style="padding-top:0;border:0"><div><div class="t">'+esc(i.number)+
+    '<span class="badge '+(i.paid?'ok':'pend')+'">'+(i.paid?'Cobrada':'Pendiente')+'</span></div>'+
+    '<div class="s">'+esc((i.client&&i.client.nombre)||'')+'\n'+esc(fechaES(i.date))+'</div></div><div class="m">'+eur(c.total)+'</div></div>'+
+    '<div class="acciones"><button class="btn peq" data-act="pdfFactura">PDF</button>'+
+    (share?'<button class="btn peq sec" data-act="shareFactura">Compartir</button>':'')+
+    '<button class="btn peq sec" data-act="editFactura">Editar</button>'+
+    '<button class="btn peq sec" data-act="dupFactura">Duplicar</button>'+
+    '<button class="btn peq sec" data-act="cobrada">'+(i.paid?'Marcar pendiente':'Marcar cobrada')+'</button>'+
+    '<button class="btn peq rojo" data-act="delFactura">Borrar</button></div></div>';
+  });
+  return h;
+}
+function vAjustes(){
+  var s=db.settings;
+  function f(k,l,extra){return '<label>'+l+'<input data-s="'+k+'" value="'+esc(s[k])+'" '+(extra||'')+'></label>';}
+  return '<div class="card"><h2>Tus datos (emisor)</h2>'+
+  f('nombre','Nombre o empresa','autocomplete="off"')+f('nif','NIF','autocapitalize="characters"')+
+  '<label>Dirección<textarea data-s="direccion" rows="3" placeholder="Calle, nº&#10;CP y ciudad">'+esc(s.direccion)+'</textarea></label>'+
+  f('email','Email','type="email" inputmode="email"')+f('telefono','Teléfono','type="tel"')+f('iban','IBAN (opcional)','autocapitalize="characters"')+'</div>'+
+  '<div class="card"><h2>Facturación</h2><div class="grid2">'+
+  '<label>IVA (%)<input data-s="iva" inputmode="decimal" value="'+esc(String(s.iva).replace('.',','))+'"></label>'+
+  '<label>IRPF por defecto (%)<input data-s="irpf" inputmode="decimal" value="'+esc(String(s.irpf).replace('.',','))+'"></label></div>'+
+  f('pago','Forma de pago por defecto')+
+  '<label>Texto al pie de la factura (opcional)<textarea data-s="pie" rows="2">'+esc(s.pie)+'</textarea></label>'+
+  '<p class="nota">Los cambios de IVA solo afectan a las facturas nuevas.</p></div>'+
+  '<div class="card"><h2>Logo (opcional)</h2>'+
+  (s.logo?'<img src="'+s.logo+'" alt="Logo" style="max-width:180px;max-height:80px;display:block;margin-bottom:8px"><button class="btn peq rojo" data-act="quitarLogo">Quitar logo</button>':'')+
+  '<label>Subir imagen<input type="file" accept="image/*" data-act="logo"></label></div>'+
+  '<div class="card"><h2>Copia de seguridad</h2>'+
+  '<p class="nota" style="margin:0 0 8px">Tus datos viven solo en este móvil. Si cambias de móvil o borras los datos del navegador, se pierden. Descarga una copia de vez en cuando.</p>'+
+  '<button class="btn sec" data-act="backup">Descargar copia de seguridad</button>'+
+  '<label style="margin-top:12px">Restaurar copia<input type="file" accept=".json,application/json" data-act="restore"></label>'+
+  '<button class="btn sec" data-act="csv">Exportar facturas a CSV (para el gestor)</button></div>';
+}
+
+/* ---------- eventos ---------- */
+var vista=$('#vista');
+$('#nav').addEventListener('click',function(e){var b=e.target.closest('button[data-tab]');if(b)setTab(b.dataset.tab);});
+
+vista.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.dataset.l){
+    var i=+t.closest('.line').dataset.i;draft.lines[i][t.dataset.l]=t.value;
+    var lt=t.closest('.line').querySelector('[data-lt]');
+    if(lt)lt.textContent=eur(r2(num(draft.lines[i].qty)*num(draft.lines[i].price)));
+    renderTotales();persistDraft();return;
+  }
+  if(t.dataset.f&&t.type!=='checkbox'&&t.tagName!=='SELECT'){
+    var k=t.dataset.f;draft[k]=t.value;
+    if(k==='number')draft.numAuto=false;
+    if(k==='date'&&draft.numAuto&&!draft.id&&t.value){draft.number=nextNumber(t.value);var n=vista.querySelector('[data-f="number"]');if(n)n.value=draft.number;}
+    if(k==='irpfPct')renderTotales();
+    persistDraft();return;
+  }
+  if(t.dataset.s){
+    var key=t.dataset.s,val=t.value;
+    if(key==='iva'||key==='irpf')val=num(val);
+    db.settings[key]=val;save();
+  }
+});
+vista.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.dataset.act==='pick'){
+    var i=+t.closest('.line').dataset.i,c=db.concepts.find(function(x){return x.id===t.value;});
+    if(c){draft.lines[i].desc=c.desc;draft.lines[i].price=String(c.price).replace('.',',');renderLineas();renderTotales();persistDraft();}
+    return;
+  }
+  if(t.dataset.f==='clientId'){draft.clientId=t.value;if(t.value!=='__snap')draft.clientSnap=draft.clientSnap;persistDraft();return;}
+  if(t.dataset.f==='irpfOn'){draft.irpfOn=t.checked;$('#irpfBox').style.display=t.checked?'':'none';renderTotales();persistDraft();return;}
+  if(t.dataset.act==='logo'&&t.files[0])leerLogo(t.files[0]);
+  if(t.dataset.act==='restore'&&t.files[0])restaurar(t.files[0]);
+});
+vista.addEventListener('submit',function(e){
+  e.preventDefault();
+  var fm=e.target,d=new FormData(fm);
+  if(fm.dataset.form==='cliente'){
+    var o={nombre:(d.get('nombre')||'').trim(),nif:(d.get('nif')||'').trim(),direccion:(d.get('direccion')||'').trim(),email:(d.get('email')||'').trim(),telefono:(d.get('telefono')||'').trim()};
+    if(!o.nombre)return;
+    if(editCliente){var c=db.clients.find(function(x){return x.id===editCliente;});Object.assign(c,o);}
+    else db.clients.push(Object.assign({id:uid()},o));
+    editCliente=null;save();toast('Cliente guardado');render();
+  }else if(fm.dataset.form==='concepto'){
+    var desc=(d.get('desc')||'').trim();if(!desc)return;
+    var p=num(d.get('price'));
+    if(editConcepto){var k=db.concepts.find(function(x){return x.id===editConcepto;});k.desc=desc;k.price=p;}
+    else db.concepts.push({id:uid(),desc:desc,price:p});
+    editConcepto=null;save();toast('Concepto guardado');render();
+  }
+});
+vista.addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;
+  var a=b.dataset.act;if(a==='irAjustes'||a==='irClientes')e.preventDefault();
+  var cont=b.closest('[data-id]'),id=cont?cont.dataset.id:null;
+  var inv=id?db.invoices.find(function(x){return x.id===id;}):null;
+  switch(a){
+    case 'irAjustes':setTab('ajustes');break;
+    case 'irClientes':setTab('clientes');break;
+    case 'addLinea':draft.lines.push({desc:'',qty:'1',price:''});renderLineas();persistDraft();break;
+    case 'delLinea':var i=+b.closest('.line').dataset.i;draft.lines.splice(i,1);renderLineas();renderTotales();persistDraft();break;
+    case 'guardarPdf':guardarFactura(true);break;
+    case 'soloGuardar':guardarFactura(false);break;
+    case 'limpiar':if(confirm(draft.id?'¿Cancelar la edición?':'¿Vaciar el formulario?')){draft=newDraft();db.draft=null;save();render();}break;
+    case 'editCliente':editCliente=id;render();window.scrollTo(0,0);break;
+    case 'cancelCliente':editCliente=null;render();break;
+    case 'delCliente':if(confirm('¿Borrar este cliente? Las facturas ya guardadas no cambian.')){db.clients=db.clients.filter(function(x){return x.id!==id;});if(draft.clientId===id)draft.clientId='';save();render();}break;
+    case 'editConcepto':editConcepto=id;render();window.scrollTo(0,0);break;
+    case 'cancelConcepto':editConcepto=null;render();break;
+    case 'delConcepto':if(confirm('¿Borrar este concepto?')){db.concepts=db.concepts.filter(function(x){return x.id!==id;});save();render();}break;
+    case 'pdfFactura':if(inv)descargarPdf(inv);break;
+    case 'shareFactura':if(inv)compartirPdf(inv);break;
+    case 'cobrada':if(inv){inv.paid=!inv.paid;save();render();}break;
+    case 'delFactura':if(inv&&confirm('¿Borrar la factura '+inv.number+'? No se puede deshacer.')){db.invoices=db.invoices.filter(function(x){return x.id!==id;});save();render();}break;
+    case 'editFactura':if(inv){
+      if(!draftVacio()&&!confirm('Tienes una factura a medias en el formulario. ¿Sustituirla?'))break;
+      var cl=db.clients.find(function(c){return inv.client&&c.id===inv.client.id;});
+      draft={id:inv.id,number:inv.number,numAuto:false,date:inv.date,clientId:cl?cl.id:'__snap',clientSnap:inv.client,
+        lines:inv.lines.map(function(l){return {desc:l.desc,qty:String(l.qty).replace('.',','),price:String(l.price).replace('.',',')};}),
+        irpfOn:!!inv.irpfOn,irpfPct:String(inv.irpfPct||db.settings.irpf).replace('.',','),ivaPct:inv.ivaPct,pago:inv.pago||'',notes:inv.notes||'',paid:inv.paid};
+      persistDraft();setTab('factura');}break;
+    case 'dupFactura':if(inv){
+      if(!draftVacio()&&!confirm('Tienes una factura a medias en el formulario. ¿Sustituirla?'))break;
+      var f=hoy();
+      draft=newDraft();draft.date=f;draft.number=nextNumber(f);
+      var c2=db.clients.find(function(c){return inv.client&&c.id===inv.client.id;});
+      draft.clientId=c2?c2.id:'__snap';draft.clientSnap=inv.client;
+      draft.lines=inv.lines.map(function(l){return {desc:l.desc,qty:String(l.qty).replace('.',','),price:String(l.price).replace('.',',')};});
+      draft.irpfOn=!!inv.irpfOn;draft.irpfPct=String(inv.irpfPct||db.settings.irpf).replace('.',',');draft.pago=inv.pago||'';draft.notes=inv.notes||'';
+      persistDraft();setTab('factura');toast('Duplicada: revisa número y fecha');}break;
+    case 'quitarLogo':db.settings.logo=null;db.settings.logoW=db.settings.logoH=0;save();render();break;
+    case 'backup':descargarArchivo('copia_facturas_'+hoy()+'.json',JSON.stringify(db),'application/json');break;
+    case 'csv':exportarCsv();break;
+  }
+});
+function draftVacio(){
+  return !draft.id&&!draft.clientId&&draft.lines.every(function(l){return !l.desc&&!l.price;})&&!draft.notes;
+}
+function guardarFactura(conPdf){
+  var cl=draft.clientId==='__snap'?draft.clientSnap:db.clients.find(function(c){return c.id===draft.clientId;});
+  if(!cl){toast('Elige un cliente');return;}
+  var lineas=draft.lines.filter(function(l){return (l.desc||'').trim()||num(l.price);});
+  if(!lineas.length){toast('Añade al menos un concepto');return;}
+  if(lineas.some(function(l){return !(l.desc||'').trim();})){toast('Hay una línea sin descripción');return;}
+  var numero=(draft.number||'').trim();
+  if(!numero){toast('Pon un número de factura');return;}
+  var dup=db.invoices.some(function(i){return i.number===numero&&i.id!==draft.id;});
+  if(dup&&!confirm('Ya existe una factura con el número '+numero+'. ¿Guardar igualmente?'))return;
+  if(!draft.date){toast('Pon una fecha');return;}
+  var inv={id:draft.id||uid(),number:numero,date:draft.date,
+    client:{id:cl.id,nombre:cl.nombre,nif:cl.nif,direccion:cl.direccion,email:cl.email,telefono:cl.telefono},
+    lines:lineas.map(function(l){return {desc:l.desc.trim(),qty:num(l.qty),price:num(l.price)};}),
+    ivaPct:num(draft.ivaPct),irpfOn:!!draft.irpfOn,irpfPct:num(draft.irpfPct),pago:draft.pago||'',notes:draft.notes||'',paid:!!draft.paid};
+  var idx=db.invoices.findIndex(function(i){return i.id===inv.id;});
+  if(idx>=0)db.invoices[idx]=inv;else db.invoices.push(inv);
+  draft=newDraft();db.draft=null;save();
+  if(conPdf)descargarPdf(inv);else toast('Factura guardada');
+  setTab('facturas');
+}
+
+/* ---------- archivos ---------- */
+function descargarArchivo(nombre,texto,tipo){
+  var a=document.createElement('a'),url=URL.createObjectURL(new Blob([texto],{type:tipo}));
+  a.href=url;a.download=nombre;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);a.remove();},1000);
+}
+function exportarCsv(){
+  if(!db.invoices.length){toast('No hay facturas');return;}
+  var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';};
+  var rows=[['Número','Fecha','Cliente','NIF','Base','IVA','IRPF','Total','Estado'].map(q).join(';')];
+  db.invoices.slice().sort(function(a,b){return (a.date||'').localeCompare(b.date||'');}).forEach(function(i){
+    var c=calc(i);
+    rows.push([i.number,fechaES(i.date),i.client.nombre,i.client.nif,fmt(c.base),fmt(c.iva),fmt(c.irpf),fmt(c.total),i.paid?'Cobrada':'Pendiente'].map(q).join(';'));
+  });
+  descargarArchivo('facturas_'+hoy()+'.csv','﻿'+rows.join('\r\n'),'text/csv;charset=utf-8');
+}
+function restaurar(file){
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{
+      var r=JSON.parse(fr.result);
+      if(!r||!Array.isArray(r.invoices)||!Array.isArray(r.clients))throw new Error('x');
+      if(!confirm('Esto sustituirá todos los datos actuales por los de la copia. ¿Continuar?'))return;
+      var d=defaults();d.settings=Object.assign(d.settings,r.settings||{});
+      d.clients=r.clients;d.concepts=r.concepts||[];d.invoices=r.invoices;d.draft=null;
+      db=d;draft=newDraft();save();toast('Copia restaurada');render();
+    }catch(e){toast('El archivo no es una copia válida');}
+  };
+  fr.readAsText(file);
+}
+function leerLogo(file){
+  var fr=new FileReader();
+  fr.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var k=Math.min(1,500/img.width),w=Math.round(img.width*k),h=Math.round(img.height*k);
+      var cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);
+      db.settings.logo=cv.toDataURL('image/png');db.settings.logoW=w;db.settings.logoH=h;save();toast('Logo guardado');render();
+    };
+    img.onerror=function(){toast('No se pudo leer la imagen');};
+    img.src=fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+
+render();
+})();
+</script>
+</body>
+</html>
